@@ -7,7 +7,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script>
       // Apply theme + hover preference before first paint so nothing flashes.
-      // Mirrors src/lib/settings.tsx: this visit's sidebar toggle, else the saved base theme.
+      // Mirrors src/shared/preferences/settings.tsx (keys: src/shared/lib/storageKeys.ts): this visit's sidebar toggle, else the saved base theme.
       try {
         var d = document.documentElement, s = null, b = null;
         try { s = JSON.parse(sessionStorage.getItem('lms.themeSession')); } catch (e) {}
@@ -21,6 +21,6 @@
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/app/main.tsx"></script>
   </body>
 </html>

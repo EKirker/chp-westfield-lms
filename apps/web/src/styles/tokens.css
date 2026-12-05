@@ -1,0 +1,74 @@
+/*
+ * Design tokens: every color, radius, shadow and font in the app. Components use these
+ * variables and never hard-code colors, so a theme change happens here only.
+ *
+ * Cascade layers: base styles, then shared UI components. Anything not in a layer
+ * (app shell, feature styles) wins over both, regardless of file load order, so a
+ * feature can always adjust a shared component with a plain class.
+ */
+@layer base, ui;
+
+:root {
+  color-scheme: light;
+  --bg: #f4f3ef;
+  --surface: #ffffff;
+  --surface-2: #f8f7f4;
+  --border: #e1ded6;
+  --border-strong: #cfcbc1;
+  --text: #1c1e22;
+  --text-muted: #5a5f69;
+  --accent: #1f4e9c;
+  --accent-hover: #183f80;
+  --accent-soft: #e6edf9;
+  --accent-contrast: #ffffff;
+  --warn-soft: #fdf0d8;
+  --warn-text: #7a4b00;
+  --danger: #b42318;
+  --ok-soft: #e2f3e7;
+  --ok-text: #1b6535;
+  --danger-soft: #fbe4e2;
+  --focus: #1f4e9c;
+
+  --sidebar-bg: #13284a;
+  --sidebar-text: #dfe6f2;
+  --sidebar-muted: #9fb0cc;
+  --sidebar-hover: rgba(255, 255, 255, 0.08);
+  --sidebar-active: rgba(255, 255, 255, 0.15);
+  --sidebar-rule: rgba(255, 255, 255, 0.1);
+  --sidebar-focus: #9cc0ff;
+
+  --shadow: 0 1px 2px rgba(20, 24, 31, 0.05), 0 2px 8px rgba(20, 24, 31, 0.04);
+  --radius: 14px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #131519;
+  --surface: #1b1e24;
+  --surface-2: #20242b;
+  --border: #2c313a;
+  --border-strong: #3a404b;
+  --text: #eceef2;
+  --text-muted: #a2a8b3;
+  --accent: #82abff;
+  --accent-hover: #a2c1ff;
+  --accent-soft: #1f2c46;
+  --accent-contrast: #0b1530;
+  --warn-soft: #3a2c12;
+  --warn-text: #f5cd85;
+  --danger: #ff8a80;
+  --ok-soft: #173020;
+  --ok-text: #8fdca8;
+  --danger-soft: #3a1c1a;
+  --focus: #82abff;
+
+  --sidebar-bg: #0f1116;
+  --sidebar-text: #dfe3ea;
+  --sidebar-muted: #8f97a5;
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-active: rgba(130, 171, 255, 0.16);
+  --sidebar-rule: rgba(255, 255, 255, 0.07);
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}

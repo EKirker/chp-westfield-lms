@@ -1,0 +1,78 @@
+/* ---- Text block shared by rows and cards ---- */
+.info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.title { font-size: 1.02rem; font-weight: 650; line-height: 1.3; color: var(--text); }
+.code {
+  display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em;
+  color: var(--text-muted); margin-bottom: 2px; font-variant-numeric: tabular-nums;
+}
+.prof { color: var(--text); font-size: 0.92rem; }
+.time { color: var(--text-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+
+/* ---- List row (sketch 1) ---- */
+.row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(200px, 250px);
+  align-items: center; gap: 22px;
+  padding: 14px 18px 14px 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.rowThumb { display: block; border-radius: 11px; text-decoration: none; }
+.rowInfo { text-decoration: none; color: inherit; border-radius: 8px; min-width: 0; }
+.rowInfo:hover .title { color: var(--accent); }
+
+.links {
+  list-style: none; margin: 0; padding: 0 0 0 20px;
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.links a {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 8px; border-radius: 8px;
+  color: var(--text); text-decoration: none; font-weight: 550; font-size: 0.92rem;
+}
+.links a:hover { background: var(--surface-2); color: var(--accent); }
+
+/* ---- Grid card (sketch 2) ---- */
+.card {
+  --thumb-w: 104px;
+  display: flex; align-items: center; gap: 16px; height: 100%;
+  padding: 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-decoration: none; color: inherit;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+.card:hover { border-color: var(--accent); }
+.card:hover .title { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .card:hover { transform: translateY(-1px); }
+}
+
+/* ---- Loading placeholders ---- */
+.skeletonRow { grid-template-columns: auto 1fr; }
+.skeletonThumb { width: var(--thumb-w, 120px); aspect-ratio: 4 / 3; border-radius: 11px; flex: none; }
+
+/* ---- Settings > Accessibility > Highlight contrast ---- */
+:global([data-hover="strong"]) .row:hover,
+:global([data-hover="strong"]) .card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+:global([data-hover="strong"]) .rowInfo:hover .title,
+:global([data-hover="strong"]) .card:hover .title { text-decoration: underline; text-underline-offset: 3px; }
+:global([data-hover="strong"]) .links a:hover { background: var(--accent); color: var(--accent-contrast); }
+:global([data-hover="strong"]) .links a:hover .linkChip { background: var(--surface); color: var(--text); }
+
+@media (max-width: 1180px) {
+  .row { grid-template-columns: auto minmax(0, 1fr); }
+  .links {
+    grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; gap: 6px;
+    border-left: 0; border-top: 1px solid var(--border); padding: 10px 0 0;
+  }
+  .links a { background: var(--surface-2); }
+}
+
+@media (max-width: 640px) {
+  .row { gap: 14px; padding: 12px; --thumb-w: 84px; }
+  .card { --thumb-w: 84px; }
+}

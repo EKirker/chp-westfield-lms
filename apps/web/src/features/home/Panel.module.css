@@ -1,0 +1,14 @@
+/* Shared by the To-Do and Schedule panels in the Home page's right column. */
+.panel { padding: 22px 22px 20px; }
+.panel + .panel { border-top: 1px solid var(--border); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.title { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+.meta { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+.note { color: var(--text-muted); font-size: 0.85rem; margin-top: 8px; }
+
+@media (max-width: 960px) {
+  .panel { padding-inline: 28px; }
+}
+@media (max-width: 640px) {
+  .panel { padding-inline: 16px; }
+}
