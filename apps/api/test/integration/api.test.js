@@ -99,7 +99,15 @@ describe('API against MySQL', { skip: haveDb ? false : 'set DB_HOST, DB_USER and
       currentGrade: { percent: 92.4, letter: 'A-' },
     });
     const biol = body.find((s) => s.crn === '20518');
-    assert.deepEqual(biol.meetings.at(-1), { day: 'F', start: '13:00', end: '15:50', room: 'Science Hall Lab B' });
+    // meetings come in weekday order, then by time
+    assert.deepEqual(
+      biol.meetings.map((m) => m.day),
+      ['M', 'W', 'F'],
+    );
+    assert.deepEqual(
+      biol.meetings.find((m) => m.day === 'F'),
+      { day: 'F', start: '13:00', end: '15:50', room: 'Science Hall Lab B' },
+    );
     assert.equal(biol.assignmentsDueSoon, 2);
     assert.equal(biol.unreadAnnouncements, 3);
   });

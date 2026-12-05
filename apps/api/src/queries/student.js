@@ -125,7 +125,7 @@ async function getEnrolledSections(db, studentId, termId) {
               TIME_FORMAT(m.start_time, '%H:%i') AS \`start\`, TIME_FORMAT(m.end_time, '%H:%i') AS \`end\`,
               CASE WHEN r.room_id IS NULL THEN NULL ELSE CONCAT(r.building, ' ', r.room_number) END AS room
          FROM section_meeting m LEFT JOIN room r ON r.room_id = m.room_id
-        WHERE m.crn IN (?) ORDER BY m.start_time, FIELD(m.day_of_week, 'M', 'T', 'W', 'R', 'F', 'S', 'U')`,
+        WHERE m.crn IN (?) ORDER BY FIELD(m.day_of_week, 'M', 'T', 'W', 'R', 'F', 'S', 'U'), m.start_time`,
       [crns],
     ),
   ]);
