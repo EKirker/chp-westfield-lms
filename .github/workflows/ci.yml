@@ -1,9 +1,10 @@
 name: CI
 
+# Every push to every branch is checked; GitHub shows the results on the commit and on any
+# pull request for it. Run it by hand from the Actions tab with "Run workflow".
 on:
   push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

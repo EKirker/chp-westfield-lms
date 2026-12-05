@@ -1,63 +1,28 @@
-# LMS front end (demo)
+# Web app
 
-React + TypeScript + Vite. The home page follows the two sketches: a **list view** (class info with
-Announcements / Assignments / Grades links) and a **grid view** (compact cards), with a To-Do panel
-and today's schedule on the right.
-
-## Run it
-
-Requires Node.js 20 or newer.
+React 19 + TypeScript + Vite. Layout and rules: [docs/architecture.md](../../docs/architecture.md).
 
 ```bash
-npm install
-npm run dev
+npm run dev          # http://localhost:5173 (mock data)
+npm test             # unit tests (Vitest)
+npm run test:e2e     # browser tests (Playwright; builds first)
 ```
 
-Then open http://localhost:5173.
+## Mock data or the real API
 
-## What works in the demo
+The app talks to the backend only through the `LmsApi` interface (`packages/shared`).
 
-- Switch semester, filter by class or professor name, and toggle list/grid. All three are kept in the
-  URL (e.g. `/?view=grid&term=3`), and the view choice is remembered.
-- Collapse the sidebar with the button at the top left of the page.
-- To-Do: check off, remove (×) and add tasks. Changes are saved in this browser only.
-- Schedule: today's classes on an 8 AM–4 PM grid, with a red line for the current time. Use the
-  arrows to look at other days.
-- Profile page: click the photo, name or ID in the sidebar. Shows student status, GPA, credits and
-  declared programs.
-- Settings page (gear button in the sidebar footer):
-  - Accessibility: Highlight contrast makes hover highlights much more distinct.
-  - Theme: the base theme (Light / Dark / Match system) is what every visit starts with. The sun/moon
-    button in the sidebar still switches themes, but only for the current visit (browser tab).
-  - Design: hide any sidebar page except Home, and hide the To Do and/or Schedule panels on Home.
-  - Settings save in this browser (localStorage). In the real app they would be saved to the user's
-    account; that needs a `user_settings` table, which isn't in schema.sql yet.
-- Every other page and course link opens a placeholder that names the tables it will use.
+- **Mock (default):** in-memory demo data in `src/shared/api/mockClient.ts`. Works offline.
+- **Real API:** put `VITE_API_MODE=http` in `apps/web/.env.local` (see `.env.example`), and start
+  the API with `npm run dev:api` from the repository root. In development, Vite forwards `/api`
+  to `http://localhost:4000` (change with `API_PROXY_TARGET`).
 
-## All data is mock data
+## What works
 
-Everything comes from `src/api/mock.ts` through the `LmsApi` interface in `src/api/types.ts`.
-The types mirror `schema.sql`. When the Express API exists, write a real client that implements
-`LmsApi` with `fetch()` and swap it in at `src/api/index.ts`. The screens don't need to change.
-
-Endpoints the home page will need:
-
-| Function                      | Suggested route          | Tables                                                                                                               |
-| ----------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `getCurrentUser`              | `GET /me`                | user_account, student                                                                                                |
-| `getProfile`                  | `GET /me/profile`        | user_account, student, student_program, program, enrollment, course                                                  |
-| `getTerms`                    | `GET /terms`             | term                                                                                                                 |
-| `getEnrolledSections(termId)` | `GET /me/sections?term=` | enrollment, section, course, section_instructor, section_meeting, plus counts from announcement / assignment / grade |
-| `getTodos`                    | `GET /me/todos`          | assignment (due, not yet submitted)                                                                                  |
-| `getScheduleForDay(date)`     | `GET /me/schedule?date=` | section_meeting, enrollment                                                                                          |
-
-## Layout
-
-```
-src/
-  api/          types, mock data, React Query hooks
-  components/   AppShell, Sidebar, CourseViews (row + card), TodoPanel, SchedulePanel, icons
-  pages/        HomePage, ProfilePage, SettingsPage, placeholder pages
-  lib/          formatting, settings + theme (settings.tsx), safe browser storage
-  styles/app.css  all styles; colors are CSS variables at the top (light + dark)
-```
+- **Home:** list and grid views from the sketches, semester picker, name filter, To-Do panel and
+  day schedule. The view, semester and filter are kept in the URL.
+- **Profile:** opened from the photo, name or ID in the sidebar.
+- **Settings:** opened from the gear button. Highlight contrast, base theme (Light / Dark / Match
+  system; the sidebar sun/moon button overrides it for the current visit only), and toggles to
+  hide sidebar pages and Home panels. Saved in this browser for now.
+- Pages that aren't built yet show a placeholder naming the database tables that will feed them.
