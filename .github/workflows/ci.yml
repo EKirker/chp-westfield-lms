@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, types, unit tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check:boundaries
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run check -w @lms/api
+
+  e2e:
+    name: Browser tests (mock data)
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-mock
+          path: apps/web/playwright-report
+          retention-days: 7
+
+  database:
+    name: MySQL, API and connected browser tests
+    runs-on: ubuntu-latest
+    needs: check
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root-ci-only
+          MYSQL_DATABASE: lms
+          MYSQL_USER: lms_app
+          MYSQL_PASSWORD: lms-ci-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -proot-ci-only"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      # Throwaway credentials for the CI-only database above; not secrets.
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_USER: lms_app
+      DB_PASSWORD: lms-ci-only
+      DB_NAME: lms
+      REQUIRE_SCAN: "false"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Apply migrations and demo data
+        run: |
+          for f in db/migrations/*.sql db/seeds/*.sql; do
+            echo "::group::${f}"
+            mysql --protocol=TCP -h 127.0.0.1 -u lms_app -plms-ci-only --default-character-set=utf8mb4 lms < "${f}"
+            echo "::endgroup::"
+          done
+      - name: API integration tests (real MySQL)
+        run: npm run test:integration
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Browser tests against the real API
+        working-directory: apps/web
+        env:
+          VITE_API_MODE: http
+          E2E_API: http
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-connected
+          path: apps/web/playwright-report
+          retention-days: 7

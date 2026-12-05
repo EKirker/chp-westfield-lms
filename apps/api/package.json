@@ -2,15 +2,29 @@
   "name": "@lms/api",
   "version": "0.1.0",
   "private": true,
-  "description": "LMS service layer (MySQL transactions). The HTTP server is not built yet.",
-  "main": "src/services/transactions.js",
+  "description": "LMS API: Express server over MySQL, plus the transactional service layer.",
+  "main": "src/server.js",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "check": "node --check src/services/transactions.js"
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "check": "node --check src/services/transactions.js",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --test \"test/unit/**/*.test.js\"",
+    "test:integration": "node --test --test-concurrency=1 \"test/integration/**/*.test.js\""
   },
   "dependencies": {
+    "@lms/shared": "*",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
     "mysql2": "^3.26.0"
+  },
+  "type": "commonjs",
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.7"
   }
 }

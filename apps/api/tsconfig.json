@@ -1,0 +1,16 @@
+{
+  // Type-checks the API's JavaScript (files marked // @ts-check) against the shared types in
+  // packages/shared, so the JSON the API returns is checked against what the web app expects.
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "allowJs": true,
+    "checkJs": false,
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["src", "test"]
+}

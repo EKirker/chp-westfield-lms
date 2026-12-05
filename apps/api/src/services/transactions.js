@@ -31,6 +31,7 @@
 
 const crypto = require('node:crypto');
 const mysql = require('mysql2/promise');
+const { AppError, toHttpError } = require('../http/errors');
 
 for (const name of ['DB_HOST', 'DB_USER', 'DB_PASSWORD']) {
   if (!process.env[name]) throw new Error(`Missing required environment variable ${name}`);
@@ -77,30 +78,6 @@ const LIMITS = {
 // This REQUIRES a scanner worker that moves scan_status to clean/infected/failed.
 // Until that worker exists, set REQUIRE_SCAN=false in dev or nobody can ever submit.
 const REQUIRE_SCAN = process.env.REQUIRE_SCAN !== 'false';
-
-class AppError extends Error {
-  constructor(code, message, status = 400) {
-    super(message);
-    this.code = code;
-    this.status = status;
-  }
-}
-
-/**
- * Maps any thrown error to a safe { status, code, message } for the HTTP response.
- * AppErrors are ours and safe to show. Known MySQL conflicts get a generic message.
- * Everything else is a 500 with NO internal detail.
- */
-function toHttpError(err) {
-  if (err instanceof AppError) return { status: err.status, code: err.code, message: err.message };
-  if (err && err.code === 'ER_DUP_ENTRY') {
-    return { status: 409, code: 'CONFLICT', message: 'That change conflicts with existing data' };
-  }
-  if (err && (err.errno === 1213 || err.errno === 1205)) {
-    return { status: 503, code: 'BUSY', message: 'The system is busy; please try again' };
-  }
-  return { status: 500, code: 'INTERNAL', message: 'Something went wrong' };
-}
 
 /** Display-only filename: strips paths, control chars and bidi-override tricks. */
 function sanitizeFilename(name) {

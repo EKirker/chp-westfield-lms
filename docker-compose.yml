@@ -1,0 +1,28 @@
+# Local MySQL for development. Requires Docker Desktop (or Docker Engine).
+#
+#   npm run db:up      start it (first start creates the schema and loads demo data)
+#   npm run db:reset   wipe it and start fresh
+#
+# The port is bound to 127.0.0.1, so only this computer can reach it.
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root-dev-only}
+      MYSQL_DATABASE: lms
+      MYSQL_USER: lms_app
+      MYSQL_PASSWORD: ${DB_PASSWORD:-change-me}
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - lms-db-data:/var/lib/mysql
+      - ./db:/lms-db:ro
+      - ./db/docker-init.sh:/docker-entrypoint-initdb.d/10-lms.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  lms-db-data:
