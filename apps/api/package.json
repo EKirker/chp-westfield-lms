@@ -1,0 +1,16 @@
+{
+  "name": "@lms/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LMS service layer (MySQL transactions). The HTTP server is not built yet.",
+  "main": "src/services/transactions.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node --check src/services/transactions.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.26.0"
+  }
+}
