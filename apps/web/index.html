@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Learning Portal</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Apply theme + hover preference before first paint so nothing flashes.
+      // Mirrors src/lib/settings.tsx: this visit's sidebar toggle, else the saved base theme.
+      try {
+        var d = document.documentElement, s = null, b = null;
+        try { s = JSON.parse(sessionStorage.getItem('lms.themeSession')); } catch (e) {}
+        try { b = JSON.parse(localStorage.getItem('lms.settings')); } catch (e) {}
+        var base = b && b.baseTheme;
+        var sys = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        d.dataset.theme = s === 'light' || s === 'dark' ? s : base === 'light' || base === 'dark' ? base : sys;
+        d.dataset.hover = b && b.strongHover === true ? 'strong' : 'normal';
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

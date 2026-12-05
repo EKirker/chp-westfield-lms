@@ -2,7 +2,7 @@
 
 A learning management system for a university, built as a Commonwealth Honors Project.
 
-- `db/` – MySQL schema
+- `db/` – MySQL schema (as numbered migrations)
 - `apps/api/` – Node.js service layer (transactions); the HTTP server is not built yet
 - `apps/web/` – React front end, currently running on mock data
 
