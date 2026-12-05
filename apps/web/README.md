@@ -42,14 +42,14 @@ The types mirror `schema.sql`. When the Express API exists, write a real client 
 
 Endpoints the home page will need:
 
-| Function | Suggested route | Tables |
-|---|---|---|
-| `getCurrentUser` | `GET /me` | user_account, student |
-| `getProfile` | `GET /me/profile` | user_account, student, student_program, program, enrollment, course |
-| `getTerms` | `GET /terms` | term |
+| Function                      | Suggested route          | Tables                                                                                                               |
+| ----------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `getCurrentUser`              | `GET /me`                | user_account, student                                                                                                |
+| `getProfile`                  | `GET /me/profile`        | user_account, student, student_program, program, enrollment, course                                                  |
+| `getTerms`                    | `GET /terms`             | term                                                                                                                 |
 | `getEnrolledSections(termId)` | `GET /me/sections?term=` | enrollment, section, course, section_instructor, section_meeting, plus counts from announcement / assignment / grade |
-| `getTodos` | `GET /me/todos` | assignment (due, not yet submitted) |
-| `getScheduleForDay(date)` | `GET /me/schedule?date=` | section_meeting, enrollment |
+| `getTodos`                    | `GET /me/todos`          | assignment (due, not yet submitted)                                                                                  |
+| `getScheduleForDay(date)`     | `GET /me/schedule?date=` | section_meeting, enrollment                                                                                          |
 
 ## Layout
 

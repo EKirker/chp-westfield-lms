@@ -1,18 +1,53 @@
 @layer ui {
   .button {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 8px 14px; border-radius: 9px; border: 1px solid transparent;
-    font-weight: 600; text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    font-weight: 600;
+    text-decoration: none;
   }
-  .primary { background: var(--accent); color: var(--accent-contrast); }
-  .primary:hover { background: var(--accent-hover); }
-  .quiet { background: var(--surface); color: var(--text); border-color: var(--border); }
-  .quiet:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .primary {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .primary:hover {
+    background: var(--accent-hover);
+  }
+  .quiet {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+  }
+  .quiet:hover {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+  }
 
-  :global([data-hover="strong"]) .primary:hover { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 5px var(--accent); }
-  :global([data-hover="strong"]) .quiet:hover { color: var(--text); box-shadow: 0 0 0 2px var(--accent); }
+  :global([data-hover="strong"]) .primary:hover {
+    box-shadow:
+      0 0 0 3px var(--accent-soft),
+      0 0 0 5px var(--accent);
+  }
+  :global([data-hover="strong"]) .quiet:hover {
+    color: var(--text);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
 
   /* Text-style button ("Today", "Go back to your base theme") */
-  .text { background: none; border: 0; padding: 2px 6px; color: var(--accent); font-weight: 600; font-size: 0.85rem; }
-  .textInline { padding: 0; font-size: inherit; text-decoration: underline; }
+  .text {
+    background: none;
+    border: 0;
+    padding: 2px 6px;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+  .textInline {
+    padding: 0;
+    font-size: inherit;
+    text-decoration: underline;
+  }
 }

@@ -1,9 +1,13 @@
-import { initials } from '@/shared/lib/format';
 import { cx } from '@/shared/lib/cx';
+import { initials } from '@/shared/lib/format';
 import s from './Avatar.module.css';
 
 /** The user's picture. Shows initials until the schema has a photo column. Decorative. */
-export function Avatar({ name, size = 'md', className }: {
+export function Avatar({
+  name,
+  size = 'md',
+  className,
+}: {
   name: string | undefined;
   size?: 'md' | 'lg' | 'xl';
   className?: string;

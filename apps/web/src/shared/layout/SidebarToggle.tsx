@@ -7,7 +7,13 @@ export function SidebarToggle() {
   const { collapsed, toggleSidebar } = useShell();
   const label = collapsed ? 'Expand navigation' : 'Collapse navigation';
   return (
-    <IconButton onClick={toggleSidebar} aria-label={label} aria-expanded={!collapsed} title={label} className={s.toggle}>
+    <IconButton
+      onClick={toggleSidebar}
+      aria-label={label}
+      aria-expanded={!collapsed}
+      title={label}
+      className={s.toggle}
+    >
       <PanelIcon />
     </IconButton>
   );

@@ -1,15 +1,36 @@
 @layer ui {
   .iconButton {
-    display: inline-grid; place-items: center; flex: none;
-    width: 40px; height: 40px; border-radius: 10px;
-    background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
   }
-  .iconButton:hover:not(:disabled) { color: var(--text); border-color: var(--border-strong); }
-  .sm { width: 30px; height: 30px; border-radius: 8px; }
-  .ghost { border-color: transparent; background: transparent; }
+  .iconButton:hover:not(:disabled) {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .sm {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+  .ghost {
+    border-color: transparent;
+    background: transparent;
+  }
 
-  :global([data-hover="strong"]) .iconButton:hover:not(:disabled) { color: var(--text); box-shadow: 0 0 0 2px var(--accent); }
+  :global([data-hover="strong"]) .iconButton:hover:not(:disabled) {
+    color: var(--text);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
 
   /* after the rule above on purpose: a destructive button stays red on hover in every mode */
-  .iconButton.danger:hover:not(:disabled) { color: var(--danger); }
+  .iconButton.danger:hover:not(:disabled) {
+    color: var(--danger);
+  }
 }

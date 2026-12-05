@@ -1,55 +1,143 @@
 .sidebar {
   background: var(--sidebar-bg);
   color: var(--sidebar-text);
-  display: flex; flex-direction: column;
+  display: flex;
+  flex-direction: column;
   padding: 18px 12px 16px;
-  min-width: 0; overflow-y: auto; overflow-x: hidden;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
-.sidebar :focus-visible { outline-color: var(--sidebar-focus); }
+.sidebar :focus-visible {
+  outline-color: var(--sidebar-focus);
+}
 
-.nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.nav li + li { border-top: 1px solid var(--sidebar-rule); }
+.nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.nav li + li {
+  border-top: 1px solid var(--sidebar-rule);
+}
 .navLink {
-  display: flex; align-items: center; gap: 12px;
-  padding: 12px; margin: 3px 0; border-radius: 10px;
-  color: inherit; text-decoration: none; font-weight: 500; white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin: 3px 0;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 500;
+  white-space: nowrap;
 }
-.navLink svg { flex: none; color: var(--sidebar-muted); }
-.navLink:hover { background: var(--sidebar-hover); }
-.navLink[aria-current="page"] { background: var(--sidebar-active); color: #fff; }
-.navLink[aria-current="page"] svg { color: currentColor; }
+.navLink svg {
+  flex: none;
+  color: var(--sidebar-muted);
+}
+.navLink:hover {
+  background: var(--sidebar-hover);
+}
+.navLink[aria-current="page"] {
+  background: var(--sidebar-active);
+  color: #fff;
+}
+.navLink[aria-current="page"] svg {
+  color: currentColor;
+}
 
-.footer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--sidebar-rule); }
+.footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--sidebar-rule);
+}
 .profile {
-  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
-  margin: 0 0 12px; padding: 10px 6px; border-radius: 12px;
-  color: inherit; text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  margin: 0 0 12px;
+  padding: 10px 6px;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
 }
-.profile:hover { background: var(--sidebar-hover); }
-.profile[aria-current="page"] { background: var(--sidebar-active); }
-.avatar { flex: initial; }
-.profileText { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
-.profileName { font-weight: 600; }
-.profileId { font-size: 0.8rem; color: var(--sidebar-muted); font-variant-numeric: tabular-nums; }
+.profile:hover {
+  background: var(--sidebar-hover);
+}
+.profile[aria-current="page"] {
+  background: var(--sidebar-active);
+}
+.avatar {
+  flex: initial;
+}
+.profileText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  min-width: 0;
+}
+.profileName {
+  font-weight: 600;
+}
+.profileId {
+  font-size: 0.8rem;
+  color: var(--sidebar-muted);
+  font-variant-numeric: tabular-nums;
+}
 
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
 .sideBtn {
-  display: grid; place-items: center; height: 38px;
-  background: var(--sidebar-hover); border: 1px solid var(--sidebar-rule); border-radius: 9px;
+  display: grid;
+  place-items: center;
+  height: 38px;
+  background: var(--sidebar-hover);
+  border: 1px solid var(--sidebar-rule);
+  border-radius: 9px;
   color: var(--sidebar-text);
 }
-.sideBtn:hover { background: var(--sidebar-active); }
-.sideBtn[aria-current="page"] { background: var(--sidebar-active); border-color: var(--sidebar-focus); color: #fff; }
+.sideBtn:hover {
+  background: var(--sidebar-active);
+}
+.sideBtn[aria-current="page"] {
+  background: var(--sidebar-active);
+  border-color: var(--sidebar-focus);
+  color: #fff;
+}
 
 /* Collapsed: icons only */
-.sidebar[data-collapsed="true"] { padding-inline: 10px; }
-.sidebar[data-collapsed="true"] .navLink { justify-content: center; padding: 12px 0; }
+.sidebar[data-collapsed="true"] {
+  padding-inline: 10px;
+}
+.sidebar[data-collapsed="true"] .navLink {
+  justify-content: center;
+  padding: 12px 0;
+}
 .sidebar[data-collapsed="true"] .navLabel,
 .sidebar[data-collapsed="true"] .profileText {
-  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
-.sidebar[data-collapsed="true"] .avatar { width: 42px; height: 42px; font-size: 0.95rem; }
-.sidebar[data-collapsed="true"] .actions { grid-template-columns: 1fr; }
+.sidebar[data-collapsed="true"] .avatar {
+  width: 42px;
+  height: 42px;
+  font-size: 0.95rem;
+}
+.sidebar[data-collapsed="true"] .actions {
+  grid-template-columns: 1fr;
+}
 
 /* Settings > Accessibility > Highlight contrast */
 :global([data-hover="strong"]) .navLink:hover,
@@ -59,16 +147,37 @@
   box-shadow: inset 0 0 0 2px var(--sidebar-focus);
   color: #fff;
 }
-:global([data-hover="strong"]) .navLink:hover svg { color: #fff; }
+:global([data-hover="strong"]) .navLink:hover svg {
+  color: #fff;
+}
 
 /* Phones: always icons only */
 @media (max-width: 640px) {
-  .sidebar { padding-inline: 8px; }
-  .navLink { justify-content: center; padding: 12px 0; }
-  .navLabel, .profileText {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  .sidebar {
+    padding-inline: 8px;
   }
-  .avatar { width: 40px; height: 40px; font-size: 0.9rem; }
-  .actions { grid-template-columns: 1fr; }
-  .profile { padding: 6px 0; }
+  .navLink {
+    justify-content: center;
+    padding: 12px 0;
+  }
+  .navLabel,
+  .profileText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 0.9rem;
+  }
+  .actions {
+    grid-template-columns: 1fr;
+  }
+  .profile {
+    padding: 6px 0;
+  }
 }

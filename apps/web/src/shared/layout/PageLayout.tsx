@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { cx } from '@/shared/lib/cx';
+import { pathTo } from '@/shared/navigation/pages';
 import { ButtonLink } from '@/shared/ui/Button';
 import { StateBox } from '@/shared/ui/StateBox';
-import { pathTo } from '@/shared/navigation/pages';
-import { SidebarToggle } from './SidebarToggle';
 import s from './PageLayout.module.css';
+import { SidebarToggle } from './SidebarToggle';
 
 /** Standard page title row: sidebar toggle, <h1>, optional actions on the right. */
 export function PageHeader({ title, actions }: { title: string; actions?: ReactNode }) {

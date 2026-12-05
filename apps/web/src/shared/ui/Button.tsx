@@ -19,6 +19,11 @@ export function ButtonLink({ variant = 'primary', className, ...props }: LinkPro
 }
 
 /** A button that looks like a link. `inline` makes it sit inside running text. */
-export function TextButton({ inline, className, type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { inline?: boolean }) {
+export function TextButton({
+  inline,
+  className,
+  type = 'button',
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { inline?: boolean }) {
   return <button type={type} {...props} className={cx(s.text, inline && s.textInline, className)} />;
 }

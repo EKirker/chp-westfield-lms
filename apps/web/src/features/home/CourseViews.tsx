@@ -1,10 +1,10 @@
 import type { CourseSection } from '@lms/shared';
 import { Link } from 'react-router-dom';
+import { cx } from '@/shared/lib/cx';
 import { meetingSummary } from '@/shared/lib/format';
 import { coursePath } from '@/shared/navigation/pages';
 import { Chip, Tag } from '@/shared/ui/Chip';
 import { Skeleton } from '@/shared/ui/Skeleton';
-import { cx } from '@/shared/lib/cx';
 import { CourseThumb } from './CourseThumb';
 import s from './CourseViews.module.css';
 

@@ -12,9 +12,7 @@ export function fmtTime(hhmm: string, withMeridiem = true): string {
 /** "9:00–9:50 AM", or "11:30 AM–12:45 PM" when the meridiem changes. */
 export function fmtRange(start: string, end: string): string {
   const sameMeridiem = Number(start.split(':')[0]) >= 12 === Number(end.split(':')[0]) >= 12;
-  return sameMeridiem
-    ? `${fmtTime(start, false)}–${fmtTime(end)}`
-    : `${fmtTime(start)}–${fmtTime(end)}`;
+  return sameMeridiem ? `${fmtTime(start, false)}–${fmtTime(end)}` : `${fmtTime(start)}–${fmtTime(end)}`;
 }
 
 /** "MWF 9:00–9:50 AM · F 1:00–3:50 PM" */
@@ -85,7 +83,14 @@ export function initials(name: string): string {
 
 /** Stable hue (0-359) per subject code so a course keeps its color everywhere. */
 const SUBJECT_HUES: Record<string, number> = {
-  CSCI: 22, MATH: 345, ENGL: 228, PSYC: 178, BIOL: 105, HIST: 40, COMM: 290, PHIL: 200,
+  CSCI: 22,
+  MATH: 345,
+  ENGL: 228,
+  PSYC: 178,
+  BIOL: 105,
+  HIST: 40,
+  COMM: 290,
+  PHIL: 200,
 };
 
 export function hueFor(subjectCode: string): number {

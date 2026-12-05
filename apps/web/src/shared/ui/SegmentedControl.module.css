@@ -1,17 +1,46 @@
 @layer ui {
   .group {
-    display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px;
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
   }
-  .option { position: relative; }
-  .option input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .option {
+    position: relative;
+  }
+  .option input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
   .option span {
-    display: block; padding: 7px 16px; border-radius: 8px; font-weight: 600; font-size: 0.9rem;
-    color: var(--text-muted); cursor: pointer;
+    display: block;
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    cursor: pointer;
   }
-  .option:hover span { color: var(--text); }
-  .option input:checked + span { background: var(--accent); color: var(--accent-contrast); }
-  .option input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .option:hover span {
+    color: var(--text);
+  }
+  .option input:checked + span {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .option input:focus-visible + span {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
 
-  :global([data-hover="strong"]) .option:hover span { color: var(--text); box-shadow: 0 0 0 2px var(--accent); }
+  :global([data-hover="strong"]) .option:hover span {
+    color: var(--text);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
 }

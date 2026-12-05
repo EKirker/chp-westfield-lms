@@ -1,16 +1,38 @@
 @layer ui {
   .chip {
-    display: inline-block; font-size: 0.75rem; font-weight: 600; line-height: 1;
-    padding: 4px 8px; border-radius: 999px;
-    background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted);
-    font-variant-numeric: tabular-nums; white-space: nowrap;
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
-  .accent { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
-  .warn { background: var(--warn-soft); border-color: transparent; color: var(--warn-text); }
+  .accent {
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: var(--accent);
+  }
+  .warn {
+    background: var(--warn-soft);
+    border-color: transparent;
+    color: var(--warn-text);
+  }
 
   .tag {
-    display: inline-block; margin-left: 8px; font-size: 0.72rem; font-weight: 600;
-    padding: 2px 7px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border);
-    color: var(--text-muted); vertical-align: 1px;
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    vertical-align: 1px;
   }
 }

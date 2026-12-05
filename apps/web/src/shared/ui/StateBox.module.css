@@ -1,8 +1,17 @@
 @layer ui {
   .box {
     padding: 28px;
-    background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius);
-    display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
   }
-  .left { align-items: flex-start; text-align: left; }
+  .left {
+    align-items: flex-start;
+    text-align: left;
+  }
 }

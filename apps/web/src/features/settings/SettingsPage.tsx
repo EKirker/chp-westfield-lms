@@ -87,8 +87,10 @@ export function SettingsPage() {
             Design
           </h2>
 
-          <Card className={s.card}>
-            <h3 className={s.cardTitle}>Navigation</h3>
+          <Card as="section" className={s.card} aria-labelledby="set-nav">
+            <h3 id="set-nav" className={s.cardTitle}>
+              Navigation
+            </h3>
             <p className={s.cardDesc}>Choose which pages appear in the sidebar. Home is always shown.</p>
             {HIDEABLE_PAGES.map((page) => {
               const label = page.nav?.hideable?.label ?? page.title;
@@ -104,8 +106,10 @@ export function SettingsPage() {
             })}
           </Card>
 
-          <Card className={s.card}>
-            <h3 className={s.cardTitle}>Home page</h3>
+          <Card as="section" className={s.card} aria-labelledby="set-home">
+            <h3 id="set-home" className={s.cardTitle}>
+              Home page
+            </h3>
             <p className={s.cardDesc}>Choose which panels appear on the right side of Home.</p>
             {HOME_PANELS.map(({ key, label }) => (
               <ToggleRow

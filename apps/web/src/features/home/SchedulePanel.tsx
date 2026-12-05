@@ -95,7 +95,9 @@ export function SchedulePanel() {
           })}
         </ol>
 
-        {showNow && <div className={s.now} style={{ '--top': offsetHours(nowMinutes) } as CSSProperties} aria-hidden="true" />}
+        {showNow && (
+          <div className={s.now} style={{ '--top': offsetHours(nowMinutes) } as CSSProperties} aria-hidden="true" />
+        )}
 
         {!query.isPending && entries.length === 0 && <p className={s.empty}>No classes</p>}
       </div>

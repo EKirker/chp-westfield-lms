@@ -65,7 +65,9 @@ export function Sidebar() {
             type="button"
             className={s.sideBtn}
             onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light theme for this visit' : 'Switch to dark theme for this visit'}
+            aria-label={
+              theme === 'dark' ? 'Switch to light theme for this visit' : 'Switch to dark theme for this visit'
+            }
             title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
           >
             {theme === 'dark' ? <SunIcon /> : <MoonIcon />}

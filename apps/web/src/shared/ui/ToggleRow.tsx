@@ -14,8 +14,14 @@ export function ToggleRow({ title, description, checked, onChange }: ToggleRowPr
   return (
     <div className={s.row}>
       <div className={s.text}>
-        <span id={`${id}-label`} className={s.title}>{title}</span>
-        {description && <span id={`${id}-desc`} className={s.desc}>{description}</span>}
+        <span id={`${id}-label`} className={s.title}>
+          {title}
+        </span>
+        {description && (
+          <span id={`${id}-desc`} className={s.desc}>
+            {description}
+          </span>
+        )}
       </div>
       <button
         type="button"

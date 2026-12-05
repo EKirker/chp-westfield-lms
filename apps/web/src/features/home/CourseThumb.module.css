@@ -1,14 +1,37 @@
 .thumb {
   --h: 215;
-  position: relative; overflow: hidden; flex: none;
-  width: var(--thumb-w, 120px); aspect-ratio: 4 / 3; border-radius: 11px;
-  display: flex; flex-direction: column; justify-content: flex-end; padding: 10px 12px;
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  width: var(--thumb-w, 120px);
+  aspect-ratio: 4 / 3;
+  border-radius: 11px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 10px 12px;
   color: #fff;
   background: linear-gradient(140deg, hsl(var(--h) 52% 36%), hsl(calc(var(--h) + 28) 58% 23%));
 }
 .thumb::after {
-  content: ""; position: absolute; right: -22%; top: -38%; width: 80%; aspect-ratio: 1;
-  border-radius: 50%; border: 10px solid rgba(255, 255, 255, 0.12);
+  content: "";
+  position: absolute;
+  right: -22%;
+  top: -38%;
+  width: 80%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 10px solid rgba(255, 255, 255, 0.12);
 }
-.subject { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; opacity: 0.85; }
-.number { font-size: 1.45rem; font-weight: 750; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.subject {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+.number {
+  font-size: 1.45rem;
+  font-weight: 750;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}

@@ -29,7 +29,7 @@
  *    `X-Content-Type-Options: nosniff`, ideally from a separate cookieless domain.
  */
 
-const crypto = require('crypto');
+const crypto = require('node:crypto');
 const mysql = require('mysql2/promise');
 
 for (const name of ['DB_HOST', 'DB_USER', 'DB_PASSWORD']) {
@@ -44,20 +44,20 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME || 'lms',
   waitForConnections: true,
   connectionLimit: Number(process.env.DB_POOL_SIZE || 20),
-  queueLimit: 200,                      // fail fast under overload instead of queueing forever
+  queueLimit: 200, // fail fast under overload instead of queueing forever
   connectTimeout: 10000,
-  charset: 'UTF8MB4_0900_AI_CI',        // must match the database collation
-  timezone: 'Z',                        // JS Date <-> UTC
-  decimalNumbers: true,                 // DECIMAL columns come back as numbers, not strings
+  charset: 'UTF8MB4_0900_AI_CI', // must match the database collation
+  timezone: 'Z', // JS Date <-> UTC
+  decimalNumbers: true, // DECIMAL columns come back as numbers, not strings
   // TLS to the database. Set DB_SSL=true in any non-local environment.
-  ssl: process.env.DB_SSL === 'true'
-    ? { rejectUnauthorized: true, ca: process.env.DB_SSL_CA || undefined }
-    : undefined,
+  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: true, ca: process.env.DB_SSL_CA || undefined } : undefined,
 });
 
 // Make the SESSION time zone UTC too, so TIMESTAMP columns, DEFAULT CURRENT_TIMESTAMP and
 // UTC_TIMESTAMP() agree. (The `timezone` option above only affects JS-side conversion.)
-pool.on('connection', (conn) => { conn.query("SET time_zone = '+00:00'"); });
+pool.on('connection', (conn) => {
+  conn.query("SET time_zone = '+00:00'");
+});
 
 // ---------------------------------------------------------------------------
 // Config + helpers
@@ -105,11 +105,13 @@ function toHttpError(err) {
 /** Display-only filename: strips paths, control chars and bidi-override tricks. */
 function sanitizeFilename(name) {
   let s = String(name ?? '').normalize('NFC');
-  s = s.split(/[\\/]/).pop();                              // drop any directory part
-  s = s.replace(/[\u0000-\u001f\u007f‎‏‪-‮⁦-⁩]/g, ''); // control + bidi
-  s = s.replace(/^\.+/, '').trim();                        // no leading dots
+  s = s.split(/[\\/]/).pop(); // drop any directory part
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control characters is the point
+  s = s.replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ''); // control + bidi
+  s = s.replace(/^\.+/, '').trim(); // no leading dots
   if (!s) s = 'file';
-  if (s.length > 255) {                                    // keep the extension when truncating
+  if (s.length > 255) {
+    // keep the extension when truncating
     const dot = s.lastIndexOf('.');
     const ext = dot > 0 && s.length - dot <= 20 ? s.slice(dot) : '';
     s = s.slice(0, 255 - ext.length) + ext;
@@ -136,7 +138,11 @@ async function withTransaction(fn, { retries = 3 } = {}) {
       await conn.commit();
       return result;
     } catch (err) {
-      try { await conn.rollback(); } catch (_) { /* connection may be dead */ }
+      try {
+        await conn.rollback();
+      } catch (_) {
+        /* connection may be dead */
+      }
       if (RETRYABLE.has(err.errno) && attempt < retries) {
         await sleep(50 * 2 ** attempt + Math.random() * 50);
         continue;
@@ -153,25 +159,29 @@ async function withTransaction(fn, { retries = 3 } = {}) {
  * Must implement: put(key, buffer, mimeType) and remove(key).
  */
 let storage = {
-  async put() { throw new Error('Configure storage with setStorage()'); },
+  async put() {
+    throw new Error('Configure storage with setStorage()');
+  },
   async remove() {},
 };
-function setStorage(adapter) { storage = adapter; }
+function setStorage(adapter) {
+  storage = adapter;
+}
 
 /**
  * Loads everything needed to act as a student on an assignment, taking locks in a
  * fixed order. Must be called inside a transaction.
  */
 async function loadStudentContext(conn, studentId, assignmentId) {
-  const [pre] = await conn.execute(
-    'SELECT crn FROM assignment WHERE assignment_id = ?', [assignmentId]);
+  const [pre] = await conn.execute('SELECT crn FROM assignment WHERE assignment_id = ?', [assignmentId]);
   if (!pre.length) throw new AppError('NOT_FOUND', 'Assignment not found', 404);
   const crn = pre[0].crn;
 
   // 1) lock the student's enrollment row (serializes this student's activity)
-  const [enr] = await conn.execute(
-    `SELECT status FROM enrollment WHERE student_id = ? AND crn = ? FOR UPDATE`,
-    [studentId, crn]);
+  const [enr] = await conn.execute(`SELECT status FROM enrollment WHERE student_id = ? AND crn = ? FOR UPDATE`, [
+    studentId,
+    crn,
+  ]);
   if (!enr.length || enr[0].status !== 'enrolled') {
     throw new AppError('NOT_ENROLLED', 'You are not enrolled in this course section', 403);
   }
@@ -180,7 +190,9 @@ async function loadStudentContext(conn, studentId, assignmentId) {
   // (availability is compared inside MySQL, in UTC, so server clock/time zone can't skew it)
   const [asg] = await conn.execute(
     `SELECT *, (posted_at <= UTC_TIMESTAMP()) AS is_posted
-       FROM assignment WHERE assignment_id = ? FOR SHARE`, [assignmentId]);
+       FROM assignment WHERE assignment_id = ? FOR SHARE`,
+    [assignmentId],
+  );
   const assignment = asg[0];
   if (!assignment.is_posted) {
     throw new AppError('NOT_POSTED', 'Assignment is not available yet', 403);
@@ -196,24 +208,24 @@ async function getOrCreateDraft(conn, assignment, studentId) {
   const [drafts] = await conn.execute(
     `SELECT * FROM submission
       WHERE assignment_id = ? AND student_id = ? AND status = 'draft' FOR UPDATE`,
-    [assignment.assignment_id, studentId]);
+    [assignment.assignment_id, studentId],
+  );
   if (drafts.length) return drafts[0];
 
   const [[prior]] = await conn.execute(
     `SELECT COUNT(*) AS used, COALESCE(MAX(attempt_number), 0) AS last
        FROM submission
       WHERE assignment_id = ? AND student_id = ? AND status = 'submitted' FOR UPDATE`,
-    [assignment.assignment_id, studentId]);
+    [assignment.assignment_id, studentId],
+  );
 
   if (prior.used >= 1) {
     if (!assignment.allow_multiple_attempts) {
-      throw new AppError('NO_MORE_ATTEMPTS',
-        'This assignment allows only one attempt', 409);
+      throw new AppError('NO_MORE_ATTEMPTS', 'This assignment allows only one attempt', 409);
     }
     // max_attempts NULL = unlimited
     if (assignment.max_attempts !== null && prior.used >= assignment.max_attempts) {
-      throw new AppError('NO_MORE_ATTEMPTS',
-        `All ${assignment.max_attempts} attempts have been used`, 409);
+      throw new AppError('NO_MORE_ATTEMPTS', `All ${assignment.max_attempts} attempts have been used`, 409);
     }
   }
 
@@ -221,7 +233,8 @@ async function getOrCreateDraft(conn, assignment, studentId) {
   const [res] = await conn.execute(
     `INSERT INTO submission (assignment_id, student_id, attempt_number, status)
      VALUES (?, ?, ?, 'draft')`,
-    [assignment.assignment_id, studentId, attemptNumber]);
+    [assignment.assignment_id, studentId, attemptNumber],
+  );
   return {
     submission_id: res.insertId,
     assignment_id: assignment.assignment_id,
@@ -271,24 +284,23 @@ async function uploadAttachment(studentId, assignmentId, file) {
     return await withTransaction(async (conn) => {
       const assignment = await loadStudentContext(conn, studentId, assignmentId);
       if (!assignment.allow_attachments) {
-        throw new AppError('ATTACHMENTS_DISABLED',
-          'This assignment does not accept file attachments', 403);
+        throw new AppError('ATTACHMENTS_DISABLED', 'This assignment does not accept file attachments', 403);
       }
       const draft = await getOrCreateDraft(conn, assignment, studentId);
 
-      const [[{ n }]] = await conn.execute(
-        'SELECT COUNT(*) AS n FROM submission_attachment WHERE submission_id = ?',
-        [draft.submission_id]);
+      const [[{ n }]] = await conn.execute('SELECT COUNT(*) AS n FROM submission_attachment WHERE submission_id = ?', [
+        draft.submission_id,
+      ]);
       if (n >= LIMITS.MAX_FILES_PER_ATTEMPT) {
-        throw new AppError('TOO_MANY_FILES',
-          `A maximum of ${LIMITS.MAX_FILES_PER_ATTEMPT} files is allowed`, 409);
+        throw new AppError('TOO_MANY_FILES', `A maximum of ${LIMITS.MAX_FILES_PER_ATTEMPT} files is allowed`, 409);
       }
 
       const [res] = await conn.execute(
         `INSERT INTO submission_attachment
            (submission_id, original_filename, storage_key, mime_type, size_bytes, sha256, scan_status)
          VALUES (?, ?, ?, ?, ?, ?, 'pending')`,
-        [draft.submission_id, originalFilename, storageKey, mimeType, file.buffer.length, sha256]);
+        [draft.submission_id, originalFilename, storageKey, mimeType, file.buffer.length, sha256],
+      );
 
       return {
         attachmentId: res.insertId,
@@ -318,7 +330,8 @@ async function removeAttachment(studentId, attachmentId) {
          FROM submission_attachment att
          JOIN submission s ON s.submission_id = att.submission_id
         WHERE att.attachment_id = ? AND s.student_id = ?`,
-      [attachmentId, studentId]);
+      [attachmentId, studentId],
+    );
     if (!rows.length) throw new AppError('NOT_FOUND', 'Attachment not found', 404);
 
     await loadStudentContext(conn, studentId, rows[0].assignment_id);
@@ -329,7 +342,8 @@ async function removeAttachment(studentId, attachmentId) {
          FROM submission_attachment att
          JOIN submission s ON s.submission_id = att.submission_id
         WHERE att.attachment_id = ? AND s.student_id = ? FOR UPDATE`,
-      [attachmentId, studentId]);
+      [attachmentId, studentId],
+    );
     if (!locked.length) throw new AppError('NOT_FOUND', 'Attachment not found', 404);
     if (locked[0].status !== 'draft') {
       throw new AppError('LOCKED', 'Submitted work cannot be changed', 409);
@@ -360,20 +374,21 @@ async function submitAssignment(studentId, assignmentId, { textAnswer = null, st
       if (v.length > max) throw new AppError('TOO_LONG', `${label} is limited to ${max} characters`, 413);
     }
   }
-  studentComment = studentComment && studentComment.trim() ? studentComment : null;
+  studentComment = studentComment?.trim() ? studentComment : null;
 
   return withTransaction(async (conn) => {
     const assignment = await loadStudentContext(conn, studentId, assignmentId);
     const draft = await getOrCreateDraft(conn, assignment, studentId);
 
-    const text = textAnswer && textAnswer.trim() ? textAnswer : null;
+    const text = textAnswer?.trim() ? textAnswer : null;
     if (text && !assignment.allow_text_answer) {
       throw new AppError('TEXT_DISABLED', 'This assignment does not accept a typed answer', 403);
     }
 
     const [atts] = await conn.execute(
       `SELECT scan_status FROM submission_attachment WHERE submission_id = ? FOR UPDATE`,
-      [draft.submission_id]);
+      [draft.submission_id],
+    );
 
     if (!text && atts.length === 0) {
       throw new AppError('EMPTY_SUBMISSION', 'Add a text answer or at least one file before submitting');
@@ -394,13 +409,13 @@ async function submitAssignment(studentId, assignmentId, { textAnswer = null, st
               submitted_at = UTC_TIMESTAMP(),
               is_late = (UTC_TIMESTAMP() > ?)
         WHERE submission_id = ? AND status = 'draft'`,
-      [text, studentComment, assignment.due_at, draft.submission_id]);
+      [text, studentComment, assignment.due_at, draft.submission_id],
+    );
     if (upd.affectedRows !== 1) {
       throw new AppError('CONFLICT', 'Submission was already finalized', 409);
     }
 
-    const [[row]] = await conn.execute(
-      'SELECT is_late FROM submission WHERE submission_id = ?', [draft.submission_id]);
+    const [[row]] = await conn.execute('SELECT is_late FROM submission WHERE submission_id = ?', [draft.submission_id]);
     return {
       submissionId: draft.submission_id,
       attemptNumber: draft.attempt_number,
@@ -432,8 +447,7 @@ async function bulkGrade(professorId, assignmentId, grades, { source = 'ui_grid'
     throw new AppError('EMPTY_BATCH', 'No grades provided');
   }
   if (grades.length > LIMITS.MAX_GRADES_PER_BATCH) {
-    throw new AppError('BATCH_TOO_LARGE',
-      `A batch is limited to ${LIMITS.MAX_GRADES_PER_BATCH} grades`, 413);
+    throw new AppError('BATCH_TOO_LARGE', `A batch is limited to ${LIMITS.MAX_GRADES_PER_BATCH} grades`, 413);
   }
   // Shape checks that need no database. NaN/Infinity pass a naive `typeof === 'number'`
   // test and would slip past range checks, so numbers must be finite.
@@ -446,16 +460,18 @@ async function bulkGrade(professorId, assignmentId, grades, { source = 'ui_grid'
       throw new AppError('DUPLICATE_STUDENT', `Student ${g.studentId} appears more than once`, 422);
     }
     seen.add(g.studentId);
-    if (g.feedback != null &&
-        (typeof g.feedback !== 'string' || g.feedback.length > LIMITS.MAX_FEEDBACK_CHARS)) {
-      throw new AppError('BAD_FEEDBACK',
-        `Feedback for student ${g.studentId} must be text up to ${LIMITS.MAX_FEEDBACK_CHARS} characters`, 422);
+    if (g.feedback != null && (typeof g.feedback !== 'string' || g.feedback.length > LIMITS.MAX_FEEDBACK_CHARS)) {
+      throw new AppError(
+        'BAD_FEEDBACK',
+        `Feedback for student ${g.studentId} must be text up to ${LIMITS.MAX_FEEDBACK_CHARS} characters`,
+        422,
+      );
     }
-    if (g.score != null &&
-        (typeof g.score !== 'number' || !Number.isFinite(g.score) ||
-         Math.round(g.score * 100) / 100 !== g.score)) {
-      throw new AppError('BAD_SCORE',
-        `Score for student ${g.studentId} must be a number with at most 2 decimals`, 422);
+    if (
+      g.score != null &&
+      (typeof g.score !== 'number' || !Number.isFinite(g.score) || Math.round(g.score * 100) / 100 !== g.score)
+    ) {
+      throw new AppError('BAD_SCORE', `Score for student ${g.studentId} must be a number with at most 2 decimals`, 422);
     }
   }
 
@@ -466,7 +482,8 @@ async function bulkGrade(professorId, assignmentId, grades, { source = 'ui_grid'
          FROM assignment a
          JOIN section_instructor si ON si.crn = a.crn AND si.professor_id = ?
         WHERE a.assignment_id = ? FOR SHARE`,
-      [professorId, assignmentId]);
+      [professorId, assignmentId],
+    );
     if (!asg.length) throw new AppError('FORBIDDEN', 'You do not teach this course section', 403);
     const { crn, max_points: maxPoints } = asg[0];
 
@@ -475,12 +492,12 @@ async function bulkGrade(professorId, assignmentId, grades, { source = 'ui_grid'
     const [enrolled] = await conn.query(
       `SELECT student_id FROM enrollment
         WHERE crn = ? AND status IN ('enrolled','completed') AND student_id IN (?)`,
-      [crn, ids]);
+      [crn, ids],
+    );
     const enrolledSet = new Set(enrolled.map((r) => r.student_id));
     const notEnrolled = ids.filter((id) => !enrolledSet.has(id));
     if (notEnrolled.length) {
-      throw new AppError('NOT_ENROLLED',
-        `Students not enrolled in this section: ${notEnrolled.join(', ')}`, 422);
+      throw new AppError('NOT_ENROLLED', `Students not enrolled in this section: ${notEnrolled.join(', ')}`, 422);
     }
 
     // validate every row up front so we fail the whole batch with a useful message
@@ -491,15 +508,15 @@ async function bulkGrade(professorId, assignmentId, grades, { source = 'ui_grid'
       }
       if (status === 'graded') {
         if (typeof g.score !== 'number' || !Number.isFinite(g.score) || g.score < 0 || g.score > maxPoints) {
-          throw new AppError('BAD_SCORE',
-            `Score for student ${g.studentId} must be between 0 and ${maxPoints}`, 422);
+          throw new AppError('BAD_SCORE', `Score for student ${g.studentId} must be between 0 and ${maxPoints}`, 422);
         }
       }
     }
 
     const [batch] = await conn.execute(
       'INSERT INTO grade_batch (assignment_id, professor_id, source) VALUES (?, ?, ?)',
-      [assignmentId, professorId, source]);
+      [assignmentId, professorId, source],
+    );
 
     // latest submitted attempt per student
     const [subs] = await conn.query(
@@ -511,7 +528,8 @@ async function bulkGrade(professorId, assignmentId, grades, { source = 'ui_grid'
                 GROUP BY student_id) m
            ON m.student_id = s.student_id AND m.a = s.attempt_number
         WHERE s.assignment_id = ?`,
-      [assignmentId, ids, assignmentId]);
+      [assignmentId, ids, assignmentId],
+    );
     const latest = new Map(subs.map((r) => [r.student_id, r.submission_id]));
 
     // Snapshot whatever is about to be overwritten, in the same transaction, so every
@@ -524,7 +542,8 @@ async function bulkGrade(professorId, assignmentId, grades, { source = 'ui_grid'
               released_to_student, graded_by, graded_at, ?
          FROM grade
         WHERE assignment_id = ? AND student_id IN (?)`,
-      [batch.insertId, assignmentId, ids]);
+      [batch.insertId, assignmentId, ids],
+    );
 
     // sorted insert order => consistent lock order => no deadlocks between two graders
     const rows = [...grades]
@@ -555,7 +574,8 @@ async function bulkGrade(professorId, assignmentId, grades, { source = 'ui_grid'
          batch_id = VALUES(batch_id),
          -- never silently HIDE a grade the student could already see
          released_to_student = GREATEST(released_to_student, VALUES(released_to_student))`,
-      [rows]);
+      [rows],
+    );
 
     return { batchId: batch.insertId, gradesSaved: rows.length };
   });
@@ -572,13 +592,15 @@ async function releaseGrades(professorId, assignmentId) {
       `SELECT 1 FROM assignment a
          JOIN section_instructor si ON si.crn = a.crn AND si.professor_id = ?
         WHERE a.assignment_id = ?`,
-      [professorId, assignmentId]);
+      [professorId, assignmentId],
+    );
     if (!ok.length) throw new AppError('FORBIDDEN', 'You do not teach this course section', 403);
 
     const [res] = await conn.execute(
       `UPDATE grade SET released_to_student = TRUE
         WHERE assignment_id = ? AND (score IS NOT NULL OR status <> 'graded')`,
-      [assignmentId]);
+      [assignmentId],
+    );
     return { released: res.affectedRows };
   });
 }
@@ -599,35 +621,38 @@ async function enrollInSection(studentId, crn) {
     const [sec] = await conn.execute(
       `SELECT s.enrollment_max, (t.end_date < UTC_DATE()) AS term_over
          FROM section s JOIN term t ON t.term_id = s.term_id
-        WHERE s.crn = ? FOR UPDATE`, [crn]);
+        WHERE s.crn = ? FOR UPDATE`,
+      [crn],
+    );
     if (!sec.length) throw new AppError('NOT_FOUND', 'Section not found', 404);
     if (sec[0].term_over) throw new AppError('TERM_OVER', 'This term has ended', 409);
 
-    const [stu] = await conn.execute(
-      `SELECT enrollment_status FROM student WHERE student_id = ?`, [studentId]);
+    const [stu] = await conn.execute(`SELECT enrollment_status FROM student WHERE student_id = ?`, [studentId]);
     if (!stu.length || stu[0].enrollment_status !== 'active') {
       throw new AppError('NOT_ACTIVE', 'Only active students can enroll', 403);
     }
 
-    const [existing] = await conn.execute(
-      'SELECT status FROM enrollment WHERE student_id = ? AND crn = ? FOR UPDATE',
-      [studentId, crn]);
+    const [existing] = await conn.execute('SELECT status FROM enrollment WHERE student_id = ? AND crn = ? FOR UPDATE', [
+      studentId,
+      crn,
+    ]);
     if (existing.length && ['enrolled', 'waitlisted'].includes(existing[0].status)) {
       throw new AppError('ALREADY_ENROLLED', 'Already enrolled or waitlisted', 409);
     }
 
     const [[{ taken }]] = await conn.execute(
-      `SELECT COUNT(*) AS taken FROM enrollment WHERE crn = ? AND status = 'enrolled'`, [crn]);
+      `SELECT COUNT(*) AS taken FROM enrollment WHERE crn = ? AND status = 'enrolled'`,
+      [crn],
+    );
     const status = taken < sec[0].enrollment_max ? 'enrolled' : 'waitlisted';
 
     if (existing.length) {
       await conn.execute(
         'UPDATE enrollment SET status = ?, enrolled_at = UTC_TIMESTAMP() WHERE student_id = ? AND crn = ?',
-        [status, studentId, crn]);
+        [status, studentId, crn],
+      );
     } else {
-      await conn.execute(
-        'INSERT INTO enrollment (student_id, crn, status) VALUES (?, ?, ?)',
-        [studentId, crn, status]);
+      await conn.execute('INSERT INTO enrollment (student_id, crn, status) VALUES (?, ?, ?)', [studentId, crn, status]);
     }
     return { crn, status };
   });
@@ -656,7 +681,8 @@ async function getAttachmentForDownload(user, attachmentId) {
        JOIN submission sub ON sub.submission_id = att.submission_id
        JOIN assignment a   ON a.assignment_id = sub.assignment_id
       WHERE att.attachment_id = ?`,
-    [attachmentId]);
+    [attachmentId],
+  );
   const f = rows[0];
   const notFound = new AppError('NOT_FOUND', 'Attachment not found', 404);
   if (!f) throw notFound;
@@ -664,8 +690,10 @@ async function getAttachmentForDownload(user, attachmentId) {
   let allowed = user.role === 'admin';
   if (user.role === 'student') allowed = f.student_id === user.id;
   if (user.role === 'professor') {
-    const [t] = await pool.execute(
-      'SELECT 1 FROM section_instructor WHERE crn = ? AND professor_id = ?', [f.crn, user.id]);
+    const [t] = await pool.execute('SELECT 1 FROM section_instructor WHERE crn = ? AND professor_id = ?', [
+      f.crn,
+      user.id,
+    ]);
     allowed = t.length > 0;
   }
   if (!allowed) throw notFound;
@@ -678,14 +706,16 @@ async function getAttachmentForDownload(user, attachmentId) {
   }
   return {
     storageKey: f.storage_key,
-    filename: f.original_filename,   // already sanitized at upload; still send via Content-Disposition
-    mimeType: f.mime_type,           // untrusted: serve as attachment + nosniff regardless
+    filename: f.original_filename, // already sanitized at upload; still send via Content-Disposition
+    mimeType: f.mime_type, // untrusted: serve as attachment + nosniff regardless
     sizeBytes: f.size_bytes,
   };
 }
 
 /** Call on SIGTERM/SIGINT so in-flight transactions finish and connections close cleanly. */
-async function closePool() { await pool.end(); }
+async function closePool() {
+  await pool.end();
+}
 
 module.exports = {
   AppError,

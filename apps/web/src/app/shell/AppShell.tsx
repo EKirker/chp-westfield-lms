@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { ShellContext, type ShellApi } from '@/shared/layout/ShellContext';
+import { type ShellApi, ShellContext } from '@/shared/layout/ShellContext';
 import { readStorage, writeStorage } from '@/shared/lib/storage';
 import { STORAGE_KEYS } from '@/shared/lib/storageKeys';
 import { ErrorBoundary } from '../ErrorBoundary';
@@ -39,7 +39,13 @@ export function AppShell() {
         <Sidebar />
         <main id="main" className={s.main} tabIndex={-1}>
           <ErrorBoundary key={pathname}>
-            <Suspense fallback={<p className="sr-only" role="status">Loading…</p>}>
+            <Suspense
+              fallback={
+                <p className="sr-only" role="status">
+                  Loading…
+                </p>
+              }
+            >
               <Outlet />
             </Suspense>
           </ErrorBoundary>

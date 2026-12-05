@@ -1,7 +1,7 @@
 import { lazy, type ReactNode } from 'react';
 import { Route, Routes } from 'react-router-dom';
-import { PAGES, type PageId } from '@/shared/navigation/pages';
 import { ComingSoonPage } from '@/shared/layout/PageLayout';
+import { PAGES, type PageId } from '@/shared/navigation/pages';
 import { AppShell } from './shell/AppShell';
 
 // Each feature is loaded only when its page is first opened, so the initial download stays

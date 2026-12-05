@@ -54,6 +54,7 @@ export function HomeToolbar({ terms, termId, onTermChange, query, onQueryChange,
         />
       </div>
 
+      {/* biome-ignore lint/a11y/useSemanticElements: an ARIA group of toggle buttons, not a form fieldset */}
       <div className={s.viewToggle} role="group" aria-label="Course layout">
         <button type="button" aria-pressed={view === 'list'} onClick={() => onViewChange('list')} title="List view">
           <ListIcon />

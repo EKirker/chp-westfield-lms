@@ -11,8 +11,8 @@ import { CourseCard, CourseRow, CourseSkeleton } from './CourseViews';
 import s from './HomePage.module.css';
 import { HomeToolbar, type ViewMode } from './HomeToolbar';
 import { SchedulePanel } from './SchedulePanel';
-import { pickDefaultTerm } from './terms';
 import { TodoPanel } from './TodoPanel';
+import { pickDefaultTerm } from './terms';
 
 export function HomePage() {
   const [params, setParams] = useSearchParams();

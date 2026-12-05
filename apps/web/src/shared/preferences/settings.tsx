@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { HIDEABLE_PAGES } from '@/shared/navigation/pages';
 import { readStorage, removeStorage, writeStorage } from '@/shared/lib/storage';
 import { STORAGE_KEYS } from '@/shared/lib/storageKeys';
+import { HIDEABLE_PAGES } from '@/shared/navigation/pages';
 
 // ---------------------------------------------------------------------------
 // User preferences. Saved in this browser (localStorage) for now; once the API exists they
@@ -59,7 +59,9 @@ export function sanitize(raw: unknown): Settings {
     version: SETTINGS_VERSION,
     strongHover: bool(r.strongHover, DEFAULT_SETTINGS.strongHover),
     baseTheme:
-      r.baseTheme === 'light' || r.baseTheme === 'dark' || r.baseTheme === 'system' ? r.baseTheme : DEFAULT_SETTINGS.baseTheme,
+      r.baseTheme === 'light' || r.baseTheme === 'dark' || r.baseTheme === 'system'
+        ? r.baseTheme
+        : DEFAULT_SETTINGS.baseTheme,
     nav: group(r.nav, DEFAULT_SETTINGS.nav),
     homePanels: group(r.homePanels, DEFAULT_SETTINGS.homePanels),
   };

@@ -7,16 +7,25 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script>
       // Apply theme + hover preference before first paint so nothing flashes.
-      // Mirrors src/shared/preferences/settings.tsx (keys: src/shared/lib/storageKeys.ts): this visit's sidebar toggle, else the saved base theme.
-      try {
-        var d = document.documentElement, s = null, b = null;
-        try { s = JSON.parse(sessionStorage.getItem('lms.themeSession')); } catch (e) {}
-        try { b = JSON.parse(localStorage.getItem('lms.settings')); } catch (e) {}
-        var base = b && b.baseTheme;
-        var sys = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        d.dataset.theme = s === 'light' || s === 'dark' ? s : base === 'light' || base === 'dark' ? base : sys;
-        d.dataset.hover = b && b.strongHover === true ? 'strong' : 'normal';
-      } catch (e) {}
+      // Mirrors src/shared/preferences/settings.tsx; keys are listed in src/shared/lib/storageKeys.ts.
+      // Order: this visit's sidebar toggle, else the saved base theme, else the system setting.
+      (() => {
+        const read = (store, key) => {
+          try {
+            return JSON.parse(store.getItem(key));
+          } catch {
+            return null;
+          }
+        };
+        const session = read(sessionStorage, 'lms.themeSession');
+        const saved = read(localStorage, 'lms.settings');
+        const base = saved?.baseTheme;
+        const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        const root = document.documentElement;
+        root.dataset.theme =
+          session === 'light' || session === 'dark' ? session : base === 'light' || base === 'dark' ? base : system;
+        root.dataset.hover = saved?.strongHover === true ? 'strong' : 'normal';
+      })();
     </script>
   </head>
   <body>
